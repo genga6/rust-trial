@@ -7,7 +7,7 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-MANIFEST="dmg-emu/Cargo.toml"
+MANIFEST="unix-in-rust/Cargo.toml"
 status=0
 
 run() {
@@ -26,9 +26,13 @@ else
   printf '[pre-commit] skip typos (未インストール)\n'
 fi
 
-run "cargo fmt --check" cargo fmt --manifest-path "$MANIFEST" --all -- --check
+if [ -f "$MANIFEST" ]; then
+  run "cargo fmt --check" cargo fmt --manifest-path "$MANIFEST" --all -- --check
+fi
 # 警告ではコミットを止めない（表示はする）。止めるのはコンパイルエラーのみ。
-run "cargo clippy" cargo clippy --manifest-path "$MANIFEST" --all-targets
+if [ -f "$MANIFEST" ]; then
+  run "cargo clippy" cargo clippy --manifest-path "$MANIFEST" --all-targets
+fi
 
 if [ "$status" -ne 0 ]; then
   printf '\n\033[31m[pre-commit] コミットを中止しました。\033[0m 迂回するには --no-verify\n'
