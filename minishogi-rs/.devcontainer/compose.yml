@@ -1,8 +1,0 @@
-services:
-  minishogi-rs:
-    build:
-      context: ..
-      dockerfile: .devcontainer/Dockerfile
-    volumes:
-      - ..:/workspaces/minishogi-rs:cached
-    command: sleep infinity
