@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+# 一時的に迂回: git commit --no-verify
+set -uo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+MANIFEST="unix-in-rust/Cargo.toml"
+status=0
+
+run() {
+  local name="$1"
+  shift
+  printf '\n\033[1m[pre-commit]\033[0m %s\n' "$name"
+  if ! "$@"; then
+    printf '\033[31m[pre-commit] FAILED:\033[0m %s\n' "$name"
+    status=1
+  fi
+}
+
+if command -v typos >/dev/null 2>&1; then
+  run "typos (綴り)" typos
+else
+  printf '[pre-commit] skip typos (未インストール)\n'
+fi
+
+if [ -f "$MANIFEST" ]; then
+  run "cargo fmt --check" cargo fmt --manifest-path "$MANIFEST" --all -- --check
+fi
+# 警告ではコミットを止めない（表示はする）。止めるのはコンパイルエラーのみ。
+if [ -f "$MANIFEST" ]; then
+  run "cargo clippy" cargo clippy --manifest-path "$MANIFEST" --all-targets
+fi
+
+if [ "$status" -ne 0 ]; then
+  printf '\n\033[31m[pre-commit] コミットを中止しました。\033[0m 迂回するには --no-verify\n'
+fi
+
+exit "$status"
