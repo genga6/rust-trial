@@ -6,6 +6,5 @@ fn call_me(num: u8) {
 
 fn main() {
     // TODO: Fix the function call.
-    let num = 3;
-    call_me(num);
+    call_me();
 }
