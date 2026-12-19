@@ -12,8 +12,15 @@
 // the quantity bought.
 // fn calculate_price_of_apples(???) -> ??? { ??? }
 
+fn calculate_price_of_apples(num: u8) -> u8 {
+    let total_price = if num > 40 { 1 * num } else { 2 * num };
+    total_price
+}
+
 fn main() {
     // You can optionally experiment here.
+    let num = 10;
+    calculate_price_of_apples(num);
 }
 
 // Don't change the tests!
